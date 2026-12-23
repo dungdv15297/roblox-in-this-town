@@ -47,6 +47,8 @@ StudioMCP connection (a tiny local HTTP bridge lets several scripts share it); a
 A `--` comment before `end` on the same line breaks a whole chunk ("Failed to parse"): put comments at line ends.
 
 ## 2. Rendering frames
+
+Follow production.md for mandatory Studio video_capture. Use the following frame loop for internal stills and inspection only.
 ```python
 luau("settings().Rendering.EditQualityLevel = Enum.QualityLevel.Level21")          # "Automatic" lowers detail on its own
 cam = luau(f"return frame({first_t})"); capture(cam)                              # warm-up: a swapped texture shows one capture late
@@ -59,8 +61,7 @@ finally: luau("workspace.CurrentCamera.CameraType = Enum.CameraType.Fixed; setti
 - ~0.3-0.9 s per frame (a 60-75 s video at 30 fps ~ 15-35 min). Many characters, neon parts and shadow-casting lamps make it slower:
   give story lights `Shadows = false` unless the shadow matters. Run it as a **background** process; Studio must stay visible
   (covered windows give empty frames). Name frames by global index so a fix re-renders only the frames it touches.
-- The capture is the viewport (e.g. 1067 x 949). Crop 9:16 from the **measured** height (it changes after a restart), then scale to 1080 x 1920.
-  That crop is only ~534 px wide, so frames are slightly soft; a bigger Studio window or a high-resolution device in Studio's device simulator should give sharper frames (not tried yet).
+- Use the measured raw Studio video. Crop at native size as specified in production.md. Reject undersized footage.
 - A camera left `Scriptable` is saved with the place and blocks the user's mouse look in Studio: always set it back to `Fixed`.
 - Before rendering, check: no enabled DepthOfField/Blur anywhere (they blur characters near the camera and disable anti-aliasing).
 
@@ -118,19 +119,17 @@ static station over 3 s; limits from the chosen style, `styles.md`) before loadi
   talking; old targets from the previous place make heads turn away. Park hidden characters far away and never let others look at them.
 
 ## 7. Voice
-- Local and free: Kokoro text-to-speech (`kokoro-onnx`) for a placeholder or final voice; word timings with `faster-whisper` (word_timestamps).
-  Decode audio with ffmpeg and pass samples (faster-whisper's own decoder breaks with some PyAV versions).
+- Use the selected project voiceover and music. TTS requires an explicit user request.
 - The user's own recording (or an AI voice they have rights to): transcribe it and align the recognised words to `script.txt` with a sequence
   matcher (keep the recognised timing, the script's spelling; spread unmatched words over their section).
 - `words.json` = `[{"w": word, "s": start, "e": end}]`. Report words per second and the longest pause.
 
 ## 8. Assembly
-- Crop and scale frames, draw captions per frame (Pillow is enough; no subtitle library needed), add full-frame effects, pipe raw frames into
+- Crop native frames without enlargement, draw captions per frame (Pillow is enough; no subtitle library needed), add full-frame effects, pipe raw frames into
   ffmpeg (x264, crf ~16, yuv420p, 30 fps), mux the voice. Captions: every spoken word exactly once and in sync - assert it in code before
   rendering; break chunks at punctuation. Size, position and colour are style (`styles.md`); a highlighted stressed word is common.
 - Loudness: `ffmpeg -i in.mp4 -c:v copy -af loudnorm=I=-15:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k out.mp4`.
-- Music and sound effects: ask the user. Many creators add music in the app (TikTok/YouTube sound library) or cut sound themselves; then deliver
-  the video with the voice only. Never put a copyrighted song into the file; use only sounds the user has rights to.
+- Mix the selected project music under the supplied voice. Add appropriate effects. Use only authorized sources.
 - Make a smaller phone copy (e.g. crf 23-26, under ~30 MB) so the user can watch it on their phone right away.
 - Fonts: use a bold font that exists on the user's system or a free font file in their project.
 

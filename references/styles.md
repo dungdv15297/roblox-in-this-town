@@ -1,6 +1,6 @@
 # Style menu: what the user chooses
 
-Everything in this file is the user's choice. The technical rules of this skill work for all of it.
+The mandatory Studio HD profile in production.md applies. Other options require explicit user direction. The technical rules of this skill work for all of it.
 - **tested** = built and judged in this workflow's test videos
 - **seen** = found in viral videos of the niche (Nov 2026), not built here
 - **possible** = ordinary Roblox or video craft, not tried here: build a sample before a whole video
@@ -70,7 +70,7 @@ So build one sample corner with one character, render the same frame in the thre
 - None in the file, the user adds them in the app: possible; app captions are less exact.
 
 ## Voice
-- ★ A free local text-to-speech voice: tested. Pick a lively one; 3.5-4.7 words per second.
+- ★ Use voiceover.mp3 from the story folder or workspace. Default to 1.1× playback with proportional pitch rise. Use 1.2× music tempo with unchanged music pitch.
 - The user's own recording, or an AI voice they have the rights to, aligned to the script: tested.
 - Delivery: lively storyteller (measured in the current hits) or a flat, eerie narrator (where the format started): seen both.
 - Extra voices for dialogue lines: possible; one file per line, aligned the same way.
@@ -85,7 +85,7 @@ So build one sample corner with one character, render the same frame in the thre
   (starting values in `world_and_light.md`).
 
 ## Sound
-- ★ Voice only in the file; the user adds music in the app: tested. Every hit has sound, so do not publish it silent.
+- ★ Mix roblox_background_music.mp3 from the folder under the supplied voiceover.
 - Music or room sound 8-12 dB under the voice plus effects on visible events: seen in the hits. Only sounds the user has the rights to.
 
 ## Length and format

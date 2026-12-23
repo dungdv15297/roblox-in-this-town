@@ -3,11 +3,11 @@
 Every user gets their own cast. Build it with them; never reuse another channel's characters.
 
 ## 1. Building a character
-- Default: Roblox's **R6** body (6 blocks): the classic look of the genre, simple to pose, and Roblox's own R6 animations fit it.
+- Required for this profile: Roblox's **R6** body (6 blocks): the classic look of the genre, simple to pose, and Roblox's own R6 animations fit it.
   R15 (bendable elbows and knees) is possible, but needs its own rest-pose table and animation ids; the pose code in this skill assumes R6.
   Dress it by code like the avatar editor: a `HumanoidDescription` (skin colours, classic `Shirt`/`Pants` ids, accessory id strings for
   `HairAccessory`, `HatAccessory`, `FaceAccessory`, `NeckAccessory`, `BackAccessory`, ...), then
-  `Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R6)`. Remove the generated `Animate` script; keep the `Animator`.
+  `Players:CreateHumanoidModelFromDescriptionAsync(desc, Enum.HumanoidRigType.R6)`. Remove the generated `Animate` script; keep the `Animator`.
 - Find items with the public catalog search (`catalog.roblox.com/v1/search/items/details?Category=...&Keyword=...`) and a thumbnail sheet.
   Pick by looking: check every shirt thumbnail for text and wrong cuts.
 - **R6 silently drops** layered clothing, "3.0" items and many newer hair items (rigid accessories work). After building, count the accessories against what you asked

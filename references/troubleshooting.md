@@ -9,7 +9,7 @@ Look here first when something looks wrong. Each entry: what you see -> why -> w
 | Edges crawl / shimmer between frames | depth of field switches anti-aliasing off; Studio "Automatic" quality lowers detail | no depth of field; capture at Studio edit quality level 21 |
 | Faces blocky, eyes like little steps | face decals render coarsely | show faces as an image on a card in front of the head (`characters_and_faces.md`) |
 | A glowing green square on every nose | a WeldConstraint is drawn by Studio | join the face card with a classic Weld |
-| The whole picture slightly soft | the 9:16 crop of the viewport is only ~534 px wide and is scaled to 1080 | expected while testing; a bigger screen or a 4K device simulator for the final helps |
+| The whole picture slightly soft | the 9:16 crop of the viewport is only ~534 px wide and is scaled to 1080 | reject undersized footage and recapture in ActualResolution per production.md |
 | Colours shrill | many competing hues (neon + pastel rainbow), not the saturation number | one colour world per place (a neon world is fine, a neon-pastel mix reads shrill) |
 | Colours doubled or odd | two colour corrections or two atmospheres active (one left by another tool) | keep exactly one colour correction and one Atmosphere |
 

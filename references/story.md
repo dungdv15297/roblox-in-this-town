@@ -19,10 +19,15 @@ This is a template, not a law: short stories can merge steps. What matters: one 
 - Write numbers as words ("eighteen thirty-one"); digits make text-to-speech slow and captions wrong.
 - Names and exact numbers over vague words; dialogue lines in quotes make scenes ("What is going on?" I said.).
 - Every sentence should be showable: if the viewer cannot see it, rewrite it or plan an insert (a sign, a phone, a clock).
-- Plant 2-3 details early that come back. End on something that invites a comment or a part 2.
+- Plant 2-3 details early that come back. Keep the payoff clear before the loop.
+
+## Spoken loop
+Write the last and first lines together. Read them aloud in playback order, last then first. The final words must lead naturally into the hook in the narration language. Try “Và thế là…” or “Như vậy…” where they fit. For example, “And that’s how I learned that…” flows into “In this town, every lie adds one to the red number above your head.” Keep the opening clear on first play. Record the bridge once at the end with continuing intonation.
+If the last line must stay verbatim, shape the opening as its response. For example, “I’m not hungry.” → “In this town, a lie like that adds one to the red number above your head.” Avoid an explanation or call to action after the payoff.
 
 ## Hook check (before anything is built)
-- Which character is big on screen in the first 1.5 s, and does the first sentence show the rule (or the premise) on them?
+- Who stands out from high above and becomes readable within 1–1.5 seconds? For rule stories, show a supporting character triggering the rule and experiencing its consequence before introducing the hero. If the script already assigns this role, use that character.
+- What landmark, object or sightline connects the final action to this same person and place? Include the connection with the script proposal. Keep visual demonstrations within the supplied premise and dialogue.
 - Is the first picture clean and readable, not an empty place or a dark frame?
 
 ## Checkpoint

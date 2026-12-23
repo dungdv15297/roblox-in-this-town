@@ -8,7 +8,7 @@
   Stop every track you do not use this frame (tracks from earlier runs blend in otherwise). Walk speed: playback rate = studs per second / 14.5.
 - Code poses go on `Motor6D.C0` (rest C0 times an offset), never on `.Transform` (the animator overwrites it). Keep a fixed table of the
   R6 rest C0 values; never read the rest pose back from the model (a previous pose becomes the new rest).
-- Posing by code needs classic Motor6D joints: in new places set `StarterPlayer.AvatarJointUpgrade = Disabled` by hand (cannot be set by script).
+- Posing by code needs classic Motor6D joints: verify the generated joints using scripts/measure.luau. Avoid changing saved settings without permission.
 - Do not pose arms on top of the walk animation (they fight it); start a walk a moment after a pose ends. Carried props attach to the torso.
 - Place characters by their feet on the ground (the hip is ~3 studs above the feet; positioning by the head sinks them).
 - **A walk must end before the next turn starts.** A path that was still running when a turn began made the body jump 59 degrees in one frame

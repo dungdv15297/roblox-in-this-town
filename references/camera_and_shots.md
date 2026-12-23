@@ -76,8 +76,7 @@ FOV above 45 for medium close-ups or tighter distorts faces and busies the backg
 
 ## 3. Keep moving or cut?
 
-Default: **keep moving** while the narration stays in the same place and the next subject is within about 30 studs.
-The camera glides from one "station" (a framing for a sentence) to the next in 1.5-3 s without stopping.
+Follow the V2 rhythm in production.md section 3. Choose a move when it reveals the next action clearly and a cut when the viewer needs a different perspective immediately. Within one location, change the viewpoint on the spoken cue even if the actors stand close together. Preserve screen direction and keep the subject legible throughout the move.
 
 **Cut** when:
 1. the place or the time changes (new day: hard cut or whip pan),
@@ -102,7 +101,7 @@ Cut rules:
 
 | Move | Use | Duration and size |
 |---|---|---|
-| Drone/crane in | opening of a place, scale | 2.5-5 s, from 25-60 studs high |
+| Drone/crane in | opening of a place, scale | V2 hook about 1 s from 46 studs, later establishing moves 2.5–5 s from 25–60 studs |
 | Glide (track) | follow a walking character, travel between stations | as long as the walk, camera lags 0.2-0.4 s |
 | Push-in | tension, "this matters", realisation | 2-4 s, frame shrinks 20-35 % |
 | Pull-back | reveal of the place or of the problem, loneliness | 1.5-3 s, frame grows 2-4x |
@@ -164,5 +163,5 @@ Cut rules:
 - Never closer than ~2.5 studs to a head (inside a head = a white frame), never within ~1.2 studs of a prop (a pillow filled half the frame),
   never below ~2 studs height (very wide framings need a raised camera).
 - Two-shots widen until both characters fit: the 9:16 frame is only 0.5625 x its height wide.
-- Windows need an invisible blocker for this check, or the camera slips outside through the opening.
+- Block unintended window crossings. For a planned loop flight, leave a clear opening and check the swept path through the frame, including the near plane and edges of the portrait image.
 - Still check every station with a picture: these rules catch most problems, not all.
