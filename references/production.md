@@ -6,16 +6,26 @@ Apply to every agent creating story footage, including samples, rerenders and de
 
 Set S to the directory containing this SKILL.md. Set ROOT to the active folder containing source audio, OUT to a fresh writable production directory. Run the Python checks with ffprobe and ffmpeg on PATH. Save stdout as JSON per stage. A missing tool, error, absent evidence or FAIL means the stage is incomplete. Fix the cause and rerun. Never edit measurements to pass. If a genuine blocker remains, tell the user what failed. Do not deliver a substitute or label an unchecked render complete. Only an explicit user change can replace a requested constraint. Record the change and verify the replacement criterion separately.
 
-## 1. Identify the two original audio sources first
+## 1. Identify and lock the audio sources first
 
-Use paths supplied for this story, otherwise look in the current story folder and the workspace root, including an audio/ subfolder. Prefer exact voiceover.mp3 and roblox_background_music.mp3. Check the current story first. Inspect obvious equivalents such as narration.wav and music.m4a if an exact file is absent. Use --voice and --music with explicit resolved paths on ALL checks if files are named differently or split between folders. Exclude renders, earlier stories, generated speech, previews and intermediate mixes. If ambiguous, inspect metadata and transcript. Ask only for unresolved choices or missing sources. Continue independent work. Never silently generate TTS, compose replacement music, or omit a track.
+Find the original narration in the current story folder or workspace, including an `audio/` subfolder. Prefer `voiceover.mp3` and inspect equivalents such as `narration.wav`. Use `--voice` for an explicitly supplied recording or a different path. Exclude renders, earlier stories, generated speech, previews and intermediate mixes.
 
-    python3 "$S/scripts/check.py" inputs "$ROOT" > "$OUT/inputs.json"
+For each new production, randomly select exactly one decodable track from `assets/bg_music`. Use the active story folder's library when it contains usable tracks, then the installed skill's library. Keep only tracks available for use in the video. Pass `--music` when the user specifies a track. If both libraries are empty or unusable, request a usable track or library file. Continue independent work. Never generate a replacement score or omit music to bypass the input check.
+
+    python3 "$S/scripts/check.py" inputs "$ROOT" --inputs-report "$OUT/inputs.json"
+
+The inputs command saves the resolved music and voice paths, codecs, durations and hashes. Keep this report with the production and pass it to all later checks. Re-running inputs with the same report reuses the same track. Carry that report into previews and revisions of the same story. To honor an explicit music change, create a fresh inputs report and rebuild the mix. Read the selected path from `inputs.music.file` for the actual assembly. Do not redirect stdout to the same file passed to `--inputs-report`.
 
 Check real codecs and durations. A WAV may be named .mp3. Transcribe locally with word times, compare with this story, remove spurious ASR repeats and review mismatches. A clearly supplied updated take sets the spoken text and clock. Resolve unrelated or uncertain recordings before building to them. Use the same time map for acting, graphics, effects and captions. Apply these defaults once to the original tracks unless the user overrides them.
 
 - Voice at 1.1× playback speed with pitch rising by the same factor. Probe the input sample rate R, set the playback rate to round(R × 1.1), then resample to 48 kHz. For a 44.1 kHz source use `asetrate=48510,aresample=48000`. Keep the original transcript and divide source word times and duration by 1.1 for the edit. Drive source-time poses with output seconds × 1.1. Check actual output length and the last word. For an explicit duration target, adjust pauses first and reconcile any conflict with the requested speed. Never cut through speech.
 - Background music at 1.2× tempo with original pitch preserved using `atempo=1.2`. Record both rates and pitch treatments in the mix report. Keep music under the voice, trim or loop cleanly, duck under speech and match the music across the replay boundary with a beat-aligned cut or short crossfade. Keep effects subordinate.
+
+### Sound effects
+
+Audition the existing files under the story or skill's `assets/sfx`. Choose by visible action, such as a short pop for an appearance, a whoosh for a fast move, or a thud for a landing. Place the effect at the frame of the event using finished playback time. Leave the beat clean when no sound fits. Keep cue transients clear of the stressed word and apply short fades where a trim would click. Check the end-to-start replay for a clipped or duplicated effect.
+
+For each effect save its path, playback time, gain and story cue with the mix. Pass an optional `--sfx-plan "$OUT/sfx-cues.json"` to `check.py final` to verify logged assets and cue times. The JSON file is an array of objects with `file` (absolute path), `time` (playback seconds), `gain_db` and `cue` (a description of the action). Check the actual mix too.
 
 ## 2. Studio and cast
 
@@ -36,7 +46,7 @@ Read camera_and_shots.md sections 1b, 2 and 3. After the opening dive, default t
 
 Copy scripts/measure.luau into the production folder. Bind the cast container, pure pose(t), time interval in source seconds and actual floor Y per shot. Set last explicitly and replace the example bindings. Use the correct world ground level for elevated sets. Pose must set CurrentCamera.Focus to the main subject or action point synchronously with CFrame, using vertical FOV. Include every human rig in the container. Run the script via execute_luau on Client, save its returned JSON object as scene.json. Check the cast list against the storyboard. Check each preview and the whole finished plan separately. Re-measure after changing camera, cast, framing or timing.
 
-    python3 "$S/scripts/check.py" plan "$ROOT" --scene "$OUT/scene.json" > "$OUT/plan.json"
+    python3 "$S/scripts/check.py" plan "$ROOT" --inputs-report "$OUT/inputs.json" --scene "$OUT/scene.json" > "$OUT/plan.json"
 
 A majority of samples must meet each base range separately (55–70° FOV, 7–13 studs high, 9–16 studs to action, 15–30° down). At least 75% must be 9 studs or farther. These guardrails allow brief details and wider shots. No more than 15% may have head height at least 18% of the image. Aim for 45–55% wide/full, 30–40% medium, 10–15% tight, 5–10% inserts, 40–60% showing multiple people where the story supports it. Inspect every shot plus a first-three-second strip at 0.25 s intervals and full-size faces. The script estimates head size from rig geometry and counts projected centers. It cannot detect occlusion, clipping by props, zoom added in post or the wrong focus. Review actual cropped pictures, resolve these issues and explain intentional composition exceptions.
 
@@ -51,7 +61,7 @@ Use the Studio device simulator in Client, portrait orientation. Use an active p
 
 Wait for the device and scene to settle. Record a 2–5 second motion test via Studio video_capture in Client. Check the original MP4 returned by Studio. ViewportSize, screenshot dimensions and the export size alone cannot prove native recording. A nominal 1080 setting has produced 1072 pixels. Reconfigure and retest if either dimension is short. The verified 1088×1920 source needs only crop=1080:1920:4:0. Never upscale, pad, stretch, or enlarge a small render with enhancement tools. Keep proof frames and original raw takes.
 
-    python3 "$S/scripts/check.py" preflight "$ROOT" --scene "$OUT/scene.json" --raw "$OUT/probe.mp4" > "$OUT/preflight.json"
+    python3 "$S/scripts/check.py" preflight "$ROOT" --inputs-report "$OUT/inputs.json" --scene "$OUT/scene.json" --raw "$OUT/probe.mp4" > "$OUT/preflight.json"
 
 Require PASS before production recording. Keep Studio visible. Record about 20–22 s of action per take to leave room for start/stop overhead under the observed 30 s cap. Use absolute voice time, a removable slate and deterministic poses. Check each original take with the same preflight command, inspect capture warnings, verify actual usable coverage excluding slates and re-record missing spans. Do not infer coverage from a successful stop. Align to audio, remove slates, crop centrally and encode 1080×1920 at 30 fps with captions and stereo audio. Lower-resolution sheets are internal inspection aids only.
 

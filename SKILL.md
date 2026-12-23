@@ -1,6 +1,6 @@
 ---
 name: roblox-in-this-town
-description: Make, revise or review narrated vertical Roblox story shorts, including “In this town” videos, Shorts and TikTok. Use Roblox Studio, verified R6 characters, wide player-camera framing, native Full HD and the project's voiceover and music.
+description: Make, revise or review narrated vertical Roblox story shorts, including “In this town” videos, Shorts and TikTok. Use Roblox Studio, verified R6 characters, wide player-camera framing, native Full HD the supplied voiceover, and music and effects from the audio libraries.
 ---
 
 # Roblox story shorts ("In this town, ...")
@@ -10,7 +10,7 @@ description: Make, revise or review narrated vertical Roblox story shorts, inclu
 For all story video work, including previews, revisions and delegated tasks, read [production.md](references/production.md) first. Follow its checks even when an older project, template, style menu or TOOLS.md suggests shortcuts. For questions or script-only work use just the relevant references. Never represent a test or an unchecked export as a finished video.
 
 - **Make every story and finished short loop seamlessly.** Write the final spoken line to lead directly into the opening hook (see references/story.md). Use The NPC Infection V2 as the default visual reference. Dive from high above to a character demonstrating the premise. Vary the viewpoint on story beats throughout the short. Rise from a low angle along a visible route back to the same opening character and framing. Follow the V2 staging and loop checks in references/production.md. Join the last shot, sound and captions to the first and review repeated playback per references/production.md.
-- **Use the supplied folder audio.** Locate voiceover.mp3 and roblox_background_music.mp3 before timing scenes. Transcribe the actual take and mix both files. Default to 1.1× voice with pitch rising proportionally and 1.2× background music with pitch preserved. Time all beats to the retimed voice. No automatic TTS, generated score or voice-only substitution.
+- **Use the supplied voice and audio libraries.** Locate the original voiceover before timing scenes. Randomly select one track from `assets/bg_music` per production unless the user specifies a track. Lock that choice in the inputs report for every preview, revision and export. Audition `assets/sfx` and use effects that match visible actions or story beats. Default to 1.1× voice with proportional pitch rise and 1.2× music tempo with pitch preserved. Time all beats to the retimed voice. No automatic TTS, generated score or voice-only substitution.
 - **Film in Roblox Studio.** Real R6 Humanoids and six working Motor6D joints per character, including extras. No Part-only puppets, 2D substitutes or offline rerenders.
 - **Wide player camera like Four Steps Left HD.** After the opening descent, use 69° vertical FOV, 12–15 studs away, 8–10 above local ground, pitch down 15–30°. Show bodies, surroundings and relevant NPCs. Reserve tight shots for brief beats. Measure the whole plan.
 - **Native portrait Full HD.** ActualResolution, 1088×1920 Studio capture, trim 4 px per side for 1080×1920 at 30 fps. Verify the original video_capture file. Never upscale. The same standard applies to each preview.
@@ -59,7 +59,7 @@ Keep these three layers apart, also when you talk to the user:
 | # | Step | Read |
 |---|---|---|
 | 1 | Story: idea -> script. Rule stories: rule, hero, planted details, escalation, twist; other stories keep their own shape. **User approves.** | `story.md`, `viral_patterns.md` |
-| 2 | Verify folder voiceover and music, transcribe and lock word times | `pipeline.md` 7 |
+| 2 | Verify the source voice, lock a music track, transcribe and lock word times | `pipeline.md` 7 |
 | 3 | Places and cast needed by this story (reuse, add what is missing), each place with its own people and the story's props | `world_and_light.md`, `characters_and_faces.md` |
 | 4 | Reserve the visible return route before planning **place 1 only**. For each sentence specify what the viewer sees and the idea that makes it worth watching, camera route, beats per character, effects | `directing.md`, `camera_and_shots.md`, `animation_and_effects.md`, `pipeline.md` 6 |
 | 5 | Measure composition (people in frame, close-up share, field of view), one stills sheet; fix in one pass | `troubleshooting.md`, `pipeline.md` 9 |

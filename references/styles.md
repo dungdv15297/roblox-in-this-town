@@ -85,8 +85,8 @@ So build one sample corner with one character, render the same frame in the thre
   (starting values in `world_and_light.md`).
 
 ## Sound
-- ★ Mix roblox_background_music.mp3 from the folder under the supplied voiceover.
-- Music or room sound 8-12 dB under the voice plus effects on visible events: seen in the hits. Only sounds the user has the rights to.
+- ★ Mix the randomly selected track from `assets/bg_music` under the supplied voiceover. Keep the same track across the production. Honor an explicitly selected track.
+- Music or room sound 8-12 dB under the voice plus effects on visible events: seen in the hits. Select effects from `assets/sfx` according to the visible action and audition them before mixing. Use only authorized sounds.
 
 ## Length and format
 - Length follows the story: 56-180 s in the hits, median about 100 s; the tests were 54-74 s.

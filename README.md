@@ -23,7 +23,7 @@ session (see below), guided step by step, with code for the spots where things s
 ## What you need
 - Codex or Claude Code with the built-in Roblox Studio MCP server connected. See the [Roblox Studio MCP guide](https://create.roblox.com/docs/studio/mcp).
 - Python 3.10+, ffmpeg and ffprobe on PATH.
-- The original narration and background music for the project.
+- The original narration and at least one audio track in the project or skill library at `assets/bg_music`. Put available sound effects in `assets/sfx`.
 
 ## Install
 Install the folder at `~/.agents/skills/roblox-in-this-town/` for Codex or `~/.claude/skills/roblox-in-this-town/` for Claude Code. Ask your agent to use `roblox-in-this-town` and provide your story. Follow [the production checks](references/production.md) for previews and full exports.
@@ -35,7 +35,7 @@ menu and your channel's hero from a few options. This first session is long (exp
 
 **Every video:**
 1. You bring the story. The agent shapes it into a script with the structure of the hits and changes nothing without your yes.
-2. Supply the voiceover and background music. Transcribe the recorded take and time the action and captions to the spoken words.
+2. Supply the voiceover. The inputs check randomly locks one background track from `assets/bg_music` unless you specify a track. Time action, captions and selected `assets/sfx` effects to the narration.
 3. The agent plans and renders the **first place only** (5-15 s) and shows it to you.
 4. After approval, capture the remaining scenes and verify the cut from the ending back to the opening. Review both tracks, the captions and the camera motion at the join.
 
@@ -52,6 +52,7 @@ In the author's runs, once the toolkit existed, a 74 s video with 4 places took 
 |---|---|
 | `SKILL.md` | Principles, what is fixed and what is free, the workflow step by step, the time and token budget |
 | `references/production.md` | Required audio, capture, composition and loop checks |
+| `assets/bg_music/` and `assets/sfx/` | Local audio libraries for the production |
 | `scripts/check.py` and `scripts/measure.luau` | Verify input audio, measure R6 and camera staging in Studio, and check original takes and the export |
 | `references/styles.md` | The style menu: options per area, marked tested / seen in hits / possible |
 | `references/viral_patterns.md` | What viral shorts do and weak ones do not (story, hook, places, camera, look, cast, faces, captions, sound) |

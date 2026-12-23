@@ -119,7 +119,7 @@ static station over 3 s; limits from the chosen style, `styles.md`) before loadi
   talking; old targets from the previous place make heads turn away. Park hidden characters far away and never let others look at them.
 
 ## 7. Voice
-- Use the selected project voiceover and music. TTS requires an explicit user request.
+- Use the supplied narration and the track locked by the inputs check. Read `inputs.music.file` for the selected music. TTS requires an explicit user request.
 - The user's own recording (or an AI voice they have rights to): transcribe it and align the recognised words to `script.txt` with a sequence
   matcher (keep the recognised timing, the script's spelling; spread unmatched words over their section).
 - `words.json` = `[{"w": word, "s": start, "e": end}]`. Report words per second and the longest pause.
@@ -129,7 +129,7 @@ static station over 3 s; limits from the chosen style, `styles.md`) before loadi
   ffmpeg (x264, crf ~16, yuv420p, 30 fps), mux the voice. Captions: every spoken word exactly once and in sync - assert it in code before
   rendering; break chunks at punctuation. Size, position and colour are style (`styles.md`); a highlighted stressed word is common.
 - Loudness: `ffmpeg -i in.mp4 -c:v copy -af loudnorm=I=-15:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k out.mp4`.
-- Mix the selected project music under the supplied voice. Add appropriate effects. Use only authorized sources.
+- Mix the locked background track under the supplied voice. Audition project or skill effects from `assets/sfx`, cue them on visible beats, and save their paths, gains and playback times. Use only authorized sources. See [production checks](production.md) for the optional SFX report.
 - Make a smaller phone copy (e.g. crf 23-26, under ~30 MB) so the user can watch it on their phone right away.
 - Fonts: use a bold font that exists on the user's system or a free font file in their project.
 

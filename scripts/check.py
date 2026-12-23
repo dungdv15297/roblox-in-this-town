@@ -1,12 +1,17 @@
-"""Roblox story checks. All paths are supplied by the current production."""
+"""Verify a Roblox production and lock its choice of source audio."""
 import argparse
 import hashlib
 import json
 import math
 from fractions import Fraction
 from pathlib import Path
+import random
 import subprocess
 import sys
+from tempfile import NamedTemporaryFile
+
+SKILL_ROOT = Path(__file__).resolve().parents[1]
+AUDIO_EXTENSIONS = {".aac", ".aif", ".aiff", ".flac", ".m4a", ".mp3", ".ogg", ".opus", ".wav"}
 
 def require(expr, message):
     if not expr:
@@ -28,16 +33,100 @@ def duration(data, st):
     require(0 < t < math.inf, "No usable duration")
     return t
 
-def inputs(args):
-    found = {}
-    for role, default in (("voice", "voiceover.mp3"), ("music", "roblox_background_music.mp3")):
-        path = getattr(args, role) or args.folder / default
-        data = probe(path)
-        st = stream(data, "audio")
-        found[role] = dict(file=str(path.resolve()), seconds=duration(data, st),
-                           codec=st["codec_name"], sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+def audio_info(path):
+    data = probe(path)
+    audio = stream(data, "audio")
+    return dict(file=str(path.resolve()), seconds=duration(data, audio),
+                codec=audio["codec_name"], sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+def asset_folders(folder, category):
+    return tuple(dict.fromkeys((root / "assets" / category).resolve()
+                               for root in (folder, SKILL_ROOT)))
+
+def pick_music(folder, voice):
+    folders = asset_folders(folder, "bg_music")
+    for assets in folders:
+        candidates = sorted({path.resolve() for path in assets.rglob("*")
+                             if path.suffix.lower() in AUDIO_EXTENSIONS and path.is_file()
+                             and path.resolve().is_relative_to(assets)})
+        random.shuffle(candidates)
+        for path in candidates:
+            try:
+                music = audio_info(path)
+            except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
+                continue
+            if music["sha256"] != voice["sha256"]:
+                return music
+    locations = ", ".join(map(str, folders))
+    raise ValueError(f"No usable background music in {locations}. Add a track or supply --music.")
+
+def load_input_lock(args):
+    path = args.inputs_report
+    if path is None:
+        return None
+    if args.stage == "inputs" and not path.exists():
+        return None
+    saved = json.loads(path.read_text())
+    require(saved["stage"] == "inputs" and saved["status"] == "PASS",
+            "Supply a passing report from the inputs stage")
+    return saved["inputs"]
+
+def inputs(args, saved):
+    if saved is not None:
+        found = {
+            role: audio_info(getattr(args, role) or Path(saved[role]["file"]))
+            for role in ("voice", "music")
+        }
+        require(saved == found,
+                "Audio files changed since the inputs check. Use a new inputs report and re-align.")
+    else:
+        require(args.stage == "inputs" or args.music,
+                "Supply --inputs-report to reuse the selected music, or supply --music explicitly")
+        voice = audio_info(args.voice or args.folder / "voiceover.mp3")
+        music = audio_info(args.music) if args.music else pick_music(args.folder, voice)
+        found = dict(voice=voice, music=music)
     require(found["voice"]["sha256"] != found["music"]["sha256"], "Duplicate sources")
     return found
+
+def save_input_lock(path, report):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile("w", dir=path.parent, encoding="utf-8", delete=False) as temp:
+        temporary = Path(temp.name)
+    try:
+        temporary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        # Publish the first complete report without replacing another run's choice.
+        path.hardlink_to(temporary)
+        return True
+    except FileExistsError:
+        return False
+    finally:
+        temporary.unlink(missing_ok=True)
+
+def sound_effects(path, folder, seconds=None):
+    cues = json.loads(path.read_text())
+    require(isinstance(cues, list), "SFX plan must be a JSON array")
+    folders = asset_folders(folder, "sfx")
+    sources = {}
+    verified = []
+    for number, item in enumerate(cues, 1):
+        require(isinstance(item, dict), f"SFX cue {number} must be an object")
+        name = item["cue"]
+        t = item["time"]
+        gain = item["gain_db"]
+        require(isinstance(name, str) and name.strip(), f"SFX cue {number} needs a visible beat")
+        require(type(t) in (float, int) and math.isfinite(t) and t >= 0,
+                f"SFX cue {number} needs a nonnegative playback time")
+        require(seconds is None or t < seconds, f"SFX cue {number} starts after the export")
+        require(type(gain) in (float, int) and math.isfinite(gain), f"SFX cue {number} needs gain_db")
+        asset = Path(item["file"])
+        require(asset.is_absolute(), f"SFX cue {number} needs an absolute file path")
+        asset = asset.resolve()
+        require(any(asset.is_relative_to(assets) for assets in folders),
+                f"SFX cue {number} must use a file under assets/sfx")
+        if asset not in sources:
+            sources[asset] = audio_info(asset)
+        verified.append(dict(cue=name, time=t, gain_db=gain, source=sources[asset]))
+    return verified
 
 def scene(path):
     m = json.loads(path.read_text())
@@ -82,9 +171,14 @@ def main():
         p.add_argument('--'+k,type=Path)
     p.add_argument('--raw',type=Path,nargs='+')
     p.add_argument('--seconds',type=float)
-    p.add_argument('--inputs-report',type=Path)
+    p.add_argument('--inputs-report',type=Path,
+                   help="Write or reuse the inputs selection. Later checks read the locked sources.")
+    p.add_argument('--sfx-plan',type=Path,help="Optional JSON array of timed sound-effect cues.")
     a=p.parse_args()
-    report=dict(stage=a.stage,inputs=inputs(a))
+    if a.stage=='final':
+        require(a.inputs_report,"Supply --inputs-report from the inputs stage")
+    saved = load_input_lock(a)
+    report=dict(stage=a.stage,inputs=inputs(a, saved))
     if a.stage!='inputs':
         require(a.scene,"Supply --scene from measure.luau")
         report['scene']=scene(a.scene)
@@ -93,17 +187,20 @@ def main():
         require(len({x.resolve() for x in a.raw})==len(a.raw),"Repeated raw take")
         report['takes']=[video(x) for x in a.raw]
     if a.stage=='final':
-        require(a.inputs_report,"Supply --inputs-report from the inputs stage")
-        saved=json.loads(a.inputs_report.read_text())
-        require(saved['stage']=='inputs' and saved['status']=='PASS' and saved['inputs']==report['inputs'],
-                "Audio files changed since the inputs check. Re-align and check again.")
         require(a.output and a.seconds,"Supply --output and --seconds")
         require(all(a.output.resolve()!=x.resolve() for x in a.raw),"Export and source must differ")
         report['output']=video(a.output,True)
         require(abs(report['output']['seconds']-a.seconds)<=.05,"Unexpected runtime")
         require(sum(x['seconds'] for x in report['takes'])+.1 >= report['scene']['last']-report['scene']['first'],
                 "Raw takes shorter than measured production")
-    print(json.dumps(dict(status='PASS',**report),indent=2))
+    if a.sfx_plan:
+        report["sfx"] = sound_effects(a.sfx_plan, a.folder,
+                                       report.get("output", {}).get("seconds"))
+    result = dict(status='PASS', **report)
+    if a.stage == "inputs" and a.inputs_report and saved is None:
+        if not save_input_lock(a.inputs_report, result):
+            result["inputs"] = inputs(a, load_input_lock(a))
+    print(json.dumps(result, indent=2))
 
 if __name__=='__main__':
     try:
